@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拼音小火车：送生字上车</title>
+  <style>
+    :root {
+      --bg1: #2f1266;
+      --bg2: #ff78c7;
+      --bg3: #ffd55f;
+      --card: rgba(255,255,255,0.14);
+      --line: rgba(255,255,255,0.2);
+      --text: #fffefc;
+      --yellow: #ffe066;
+      --pink: #ff67b7;
+      --blue: #69e5ff;
+      --green: #8bff96;
+      --red: #ff8da1;
+      --shadow: 0 16px 40px rgba(41, 6, 71, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255,255,255,0.22), transparent 12%),
+        radial-gradient(circle at 82% 16%, rgba(105,229,255,0.25), transparent 16%),
+        radial-gradient(circle at 50% 82%, rgba(255,224,102,0.22), transparent 18%),
+        linear-gradient(150deg, var(--bg1), var(--bg2) 58%, var(--bg3));
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 22px));
+      margin: 0 auto;
+      padding: 18px 0 34px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .hero-main {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 65%);
+      top: -50px;
+      right: -30px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: var(--yellow);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      line-height: 1.08;
+      font-size: clamp(32px, 4.8vw, 54px);
+    }
+
+    .sub {
+      margin: 0;
+      max-width: 28em;
+      line-height: 1.75;
+      font-size: clamp(16px, 2vw, 20px);
+      opacity: 0.97;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.11);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      text-align: center;
+      padding: 14px 10px;
+    }
+
+    .stat .label {
+      font-size: 13px;
+      opacity: 0.82;
+      letter-spacing: 1px;
+    }
+
+    .stat .value {
+      margin-top: 5px;
+      font-size: clamp(23px, 3.4vw, 38px);
+      font-weight: 900;
+    }
+
+    .train-panel {
+      padding: 18px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .train-stage {
+      width: 100%;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cloud {
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.24);
+      filter: blur(1px);
+      animation: floatCloud 8s ease-in-out infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .cloud.c1 { width: 84px; height: 26px; top: 10px; left: 10%; }
+    .cloud.c1::before { width: 34px; height: 34px; left: 12px; top: -14px; }
+    .cloud.c1::after { width: 28px; height: 28px; right: 12px; top: -10px; }
+    .cloud.c2 { width: 96px; height: 30px; top: 40px; right: 9%; animation-delay: 0.8s; }
+    .cloud.c2::before { width: 38px; height: 38px; left: 15px; top: -18px; }
+    .cloud.c2::after { width: 28px; height: 28px; right: 16px; top: -8px; }
+
+    @keyframes floatCloud {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .track {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 42px;
+      height: 14px;
+      background: repeating-linear-gradient(90deg, #6c2f51 0 22px, #80405f 22px 40px);
+      border-radius: 999px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.22);
+    }
+
+    .track::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10px;
+      height: 7px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 999px;
+    }
+
+    .train {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      transform: translateX(0);
+      transition: transform 0.55s ease;
+      padding-bottom: 36px;
+    }
+
+    .engine-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .engine {
+      position: relative;
+      width: 150px;
+      height: 110px;
+      background: linear-gradient(180deg, #ffea7a, #ffb930 70%, #ff8f1f);
+      border-radius: 26px 26px 18px 18px;
+      border: 4px solid rgba(255,255,255,0.2);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.18);
+    }
+
+    .engine-top {
+      position: absolute;
+      width: 74px;
+      height: 56px;
+      left: 18px;
+      top: -28px;
+      border-radius: 18px 18px 8px 8px;
+      background: linear-gradient(180deg, #69e5ff, #2bbcff);
+      border: 4px solid rgba(255,255,255,0.22);
+    }
+
+    .window {
+      position: absolute;
+      width: 24px;
+      height: 22px;
+      top: 13px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+    }
+
+    .window.w1 { left: 12px; }
+    .window.w2 { right: 12px; }
+
+    .chimney {
+      position: absolute;
+      width: 24px;
+      height: 40px;
+      right: 20px;
+      top: -42px;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, #ff7cc4, #ff4e93);
+      border: 4px solid rgba(255,255,255,0.2);
+    }
+
+    .front-light {
+      position: absolute;
+      right: -14px;
+      top: 40px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe4 0 38%, #ffd84a 40% 72%, #ffbe1f 74%);
+      box-shadow: 0 0 22px rgba(255,230,102,0.8);
+      border: 3px solid rgba(255,255,255,0.4);
+    }
+
+    .smile {
+      position: absolute;
+      left: 22px;
+      bottom: 18px;
+      width: 60px;
+      height: 24px;
+      border-bottom: 5px solid #8b3d2e;
+      border-radius: 0 0 40px 40px;
+    }
+
+    .eye-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #8b3d2e;
+      top: 24px;
+    }
+
+    .eye-dot.e1 { left: 30px; }
+    .eye-dot.e2 { left: 64px; }
+
+    .cars {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      align-items: flex-end;
+    }
+
+    .car {
+      position: relative;
+      flex: 1;
+      min-width: 54px;
+      height: 86px;
+      border-radius: 22px 22px 16px 16px;
+      border: 4px solid rgba(255,255,255,0.2);
+      background: linear-gradient(180deg, #7b69ff, #5b48db);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 900;
+      transition: transform 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .car.filled {
+      background: linear-gradient(180deg, #84ff94, #29ca6f);
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 0 18px rgba(139,255,150,0.65), 0 14px 24px rgba(0,0,0,0.18);
+    }
+
+    .wheel {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #49345d;
+      bottom: -14px;
+      box-shadow: inset 0 0 0 5px #9bc0ff;
+    }
+
+    .wheel.left { left: 10px; }
+    .wheel.right { right: 10px; }
+
+    .train-caption {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    .game-card {
+      margin-top: 18px;
+      padding: 22px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      width: min(100%, 620px);
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--pink), var(--yellow));
+      transition: width 0.45s ease;
+      box-shadow: 0 0 18px rgba(255,255,255,0.3);
+    }
+
+    .prompt-box {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08));
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 22px 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    .prompt-box::after {
+      content: "拼音站台";
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      font-size: 12px;
+      opacity: 0.58;
+      letter-spacing: 1px;
+    }
+
+    .prompt-label {
+      font-size: 18px;
+      color: var(--blue);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .prompt-pinyin {
+      margin: 0;
+      font-size: clamp(36px, 7vw, 76px);
+      letter-spacing: 3px;
+      font-weight: 900;
+      color: var(--yellow);
+      text-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    }
+
+    .tiny-tip {
+      margin-top: 10px;
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    .choices {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .choice {
+      min-height: 104px;
+      border: none;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.08));
+      border: 2px solid rgba(255,255,255,0.12);
+      color: white;
+      font-size: clamp(28px, 4.8vw, 46px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.18);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .choice:hover { transform: translateY(-3px); }
+    .choice:active { transform: scale(0.98); }
+    .choice.correct {
+      background: linear-gradient(180deg, rgba(139,255,150,0.45), rgba(39,191,100,0.35));
+      border-color: rgba(139,255,150,0.9);
+    }
+    .choice.wrong {
+      background: linear-gradient(180deg, rgba(255,141,161,0.42), rgba(181,39,73,0.3));
+      border-color: rgba(255,141,161,0.92);
+    }
+    .choice:disabled { cursor: default; }
+
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .feedback, .word-bank {
+      padding: 18px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.12);
+      min-height: 126px;
+    }
+
+    .feedback h3, .word-bank h3 {
+      margin: 0 0 10px;
+      color: var(--yellow);
+      font-size: 18px;
+    }
+
+    .message {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .word-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-word {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 0.65;
+      transition: 0.25s ease;
+    }
+
+    .tag-word.done {
+      opacity: 1;
+      background: linear-gradient(180deg, rgba(139,255,150,0.38), rgba(39,191,100,0.3));
+      border-color: rgba(139,255,150,0.78);
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #33135a;
+      background: linear-gradient(180deg, #fff4aa, #ffd95f);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+    }
+
+    .btn.alt {
+      background: linear-gradient(180deg, #a6f7ff, #69e5ff);
+    }
+
+    .btn.pink {
+      background: linear-gradient(180deg, #ffb2df, #ff67b7);
+      color: white;
+    }
+
+    .celebrate {
+      display: none;
+      margin-top: 18px;
+      padding: 22px;
+      text-align: center;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,224,102,0.18), rgba(105,229,255,0.15));
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .celebrate.show { display: block; }
+    .celebrate h2 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 50px);
+      color: var(--yellow);
+    }
+
+    .celebrate p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding: 18px 20px;
+      font-size: 14px;
+      line-height: 1.8;
+      opacity: 0.95;
+    }
+
+    @media (max-width: 920px) {
+      .hero, .bottom-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 14px, 1000px); }
+      .hero-main, .train-panel, .game-card, .footer-note { padding-left: 16px; padding-right: 16px; }
+      .stats { grid-template-columns: 1fr; }
+      .choices { grid-template-columns: 1fr; }
+      .engine-row { flex-direction: column; align-items: center; }
+      .cars { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="pill">🚂 一年级拼音游戏</div>
+        <h1>拼音小火车<br>送生字上车！</h1>
+        <p class="sub">老师念也可以，学生看也可以。每答对一题，正确的生字就会上车，小火车会更开心地往前开。规则简单、字大、反馈快，适合小学一年级。</p>
+        <div class="stats">
+          <div class="stat"><div class="label">当前题目</div><div class="value" id="currentIndex">1 / 5</div></div>
+          <div class="stat"><div class="label">上车字词</div><div class="value" id="loadedCount">0</div></div>
+          <div class="stat"><div class="label">到站进度</div><div class="value" id="arrivalPercent">0%</div></div>
+        </div>
+      </div>
+
+      <div class="panel train-panel">
+        <div class="train-stage">
+          <div class="cloud c1"></div>
+          <div class="cloud c2"></div>
+          <div class="track"></div>
+          <div class="train" id="train">
+            <div class="engine-row">
+              <div class="engine">
+                <div class="engine-top">
+                  <div class="window w1"></div>
+                  <div class="window w2"></div>
+                </div>
+                <div class="chimney"></div>
+                <div class="eye-dot e1"></div>
+                <div class="eye-dot e2"></div>
+                <div class="smile"></div>
+                <div class="front-light"></div>
+                <div class="wheel left"></div>
+                <div class="wheel right"></div>
+              </div>
+              <div class="cars" id="cars"></div>
+            </div>
+          </div>
+        </div>
+        <div class="train-caption" id="trainCaption">小火车在等生字朋友上车呢！</div>
+      </div>
+    </section>
+
+    <section class="panel game-card">
+      <div class="top-row">
+        <strong>到站路线</strong>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-label">请看拼音，找出正确生字词</div>
+        <p class="prompt-pinyin" id="pinyin">zhǔ jué</p>
+        <div class="tiny-tip">点一下正确答案，字词就会上车。</div>
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="bottom-row">
+        <div class="feedback">
+          <h3>提示与反馈</h3>
+          <p class="message" id="message">准备出发！先看拼音，再找汉字。</p>
+          <div class="controls">
+            <button class="btn alt" id="hearBtn">🔊 听标准读音</button>
+            <button class="btn pink" id="nextBtn" disabled>➡️ 下一题</button>
+            <button class="btn" id="restartBtn">🔄 重新开始</button>
+          </div>
+        </div>
+
+        <div class="word-bank">
+          <h3>生字车票</h3>
+          <div class="word-tags" id="wordTags"></div>
+        </div>
+      </div>
+
+      <div class="celebrate" id="celebrate">
+        <h2>🎉 到站啦！</h2>
+        <p id="finalText">你把所有生字都送上小火车了，真棒！</p>
+        <div class="controls" style="justify-content:center; margin-top:16px;">
+          <button class="btn" id="playAgainBtn">再玩一次</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel footer-note">
+      <strong>本次词语：</strong>
+      主角、劳作、杀害、康复、告示牌。<br>
+      <strong>拼音显示：</strong>
+      zhǔ jué、láo zuò、shā hài、kāng fù、gào shì pái。<br>
+      <strong>课堂设计：</strong>
+      我选了“小火车”玩法，因为规则直观、视觉鲜艳、反馈快，很适合一年级。
+    </section>
+  </div>
+
+  <script>
+    const data = [
+      { pinyin: "zhǔ jué", answer: "主角", speakText: "主角", choices: ["主角", "劳作", "告示牌", "康复"] },
+      { pinyin: "láo zuò", answer: "劳作", speakText: "劳作", choices: ["告示牌", "康复", "劳作", "主角"] },
+      { pinyin: "shā hài", answer: "杀害", speakText: "杀害", choices: ["康复", "杀害", "主角", "告示牌"] },
+      { pinyin: "kāng fù", answer: "康复", speakText: "康复", choices: ["康复", "劳作", "杀害", "告示牌"] },
+      { pinyin: "gào shì pái", answer: "告示牌", speakText: "告示牌", choices: ["告示牌", "主角", "康复", "劳作"] }
+    ];
+
+    const state = {
+      index: 0,
+      loaded: 0,
+      solved: false,
+      audioCtx: null
+    };
+
+    const pinyinEl = document.getElementById('pinyin');
+    const choicesEl = document.getElementById('choices');
+    const messageEl = document.getElementById('message');
+    const currentIndexEl = document.getElementById('currentIndex');
+    const loadedCountEl = document.getElementById('loadedCount');
+    const arrivalPercentEl = document.getElementById('arrivalPercent');
+    const progressFill = document.getElementById('progressFill');
+    const train = document.getElementById('train');
+    const carsEl = document.getElementById('cars');
+    const wordTagsEl = document.getElementById('wordTags');
+    const trainCaption = document.getElementById('trainCaption');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const hearBtn = document.getElementById('hearBtn');
+    const celebrate = document.getElementById('celebrate');
+    const finalText = document.getElementById('finalText');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    data.forEach(() => {
+      const car = document.createElement('div');
+      car.className = 'car';
+      car.innerHTML = '<div class="wheel left"></div><div class="wheel right"></div>';
+      carsEl.appendChild(car);
+    });
+
+    data.forEach(item => {
+      const tag = document.createElement('div');
+      tag.className = 'tag-word';
+      tag.textContent = item.answer;
+      wordTagsEl.appendChild(tag);
+    });
+
+    function ensureAudio() {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) state.audioCtx = new Ctx();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+    }
+
+    function beep(freq, duration, type, volume, delay = 0) {
+      if (!state.audioCtx) return;
+      const t0 = state.audioCtx.currentTime + delay;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain).connect(state.audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.03);
+    }
+
+    function playCorrectSound() {
+      ensureAudio();
+      beep(440, 0.15, 'triangle', 0.08, 0);
+      beep(660, 0.18, 'triangle', 0.08, 0.07);
+      beep(880, 0.2, 'triangle', 0.09, 0.14);
+    }
+
+    function playWrongSound() {
+      ensureAudio();
+      beep(280, 0.18, 'sawtooth', 0.05, 0);
+      beep(220, 0.22, 'sawtooth', 0.05, 0.09);
+    }
+
+    function speakPrompt(item) {
+      const utter = new SpeechSynthesisUtterance(item.speakText || item.answer || item.pinyin);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.72;
+      utter.pitch = 1.03;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function shuffled(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function updateTrainVisual() {
+      const percent = Math.round((state.loaded / data.length) * 100);
+      train.style.transform = `translateX(${state.loaded * 14}px)`;
+      progressFill.style.width = `${percent}%`;
+      arrivalPercentEl.textContent = `${percent}%`;
+      loadedCountEl.textContent = state.loaded;
+      currentIndexEl.textContent = `${Math.min(state.index + 1, data.length)} / ${data.length}`;
+
+      [...carsEl.children].forEach((car, idx) => {
+        if (idx < state.loaded) {
+          car.classList.add('filled');
+          car.childNodes[0].textContent = data[idx].answer;
+        } else {
+          car.classList.remove('filled');
+          car.childNodes[0].textContent = '';
+        }
+      });
+
+      [...wordTagsEl.children].forEach((tag, idx) => {
+        tag.classList.toggle('done', idx < state.loaded);
+      });
+
+      if (state.loaded === 0) {
+        trainCaption.textContent = '小火车在等生字朋友上车呢！';
+      } else if (state.loaded < data.length) {
+        trainCaption.textContent = `太好了！已经有 ${state.loaded} 个生字上车啦！`;
+      } else {
+        trainCaption.textContent = '呜——全部生字都上车啦，小火车到站成功！';
+      }
+    }
+
+    function renderQuestion() {
+      const item = data[state.index];
+      if (!item) return;
+      state.solved = false;
+      nextBtn.disabled = true;
+      celebrate.classList.remove('show');
+      pinyinEl.textContent = item.pinyin;
+      choicesEl.innerHTML = '';
+
+      shuffled(item.choices).forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.textContent = choice;
+        btn.addEventListener('click', () => handleChoice(btn, choice, item));
+        choicesEl.appendChild(btn);
+      });
+
+      messageEl.textContent = '看清拼音，帮正确的生字坐上小火车。';
+      updateTrainVisual();
+    }
+
+    function handleChoice(btn, choice, item) {
+      if (state.solved) return;
+      const buttons = [...document.querySelectorAll('.choice')];
+
+      if (choice === item.answer) {
+        state.solved = true;
+        state.loaded += 1;
+        btn.classList.add('correct');
+        buttons.forEach(b => b.disabled = true);
+        nextBtn.disabled = false;
+        messageEl.textContent = `答对了！“${item.answer}”已经顺利上车，小火车继续前进！`;
+        playCorrectSound();
+        updateTrainVisual();
+
+        if (state.loaded === data.length) {
+          progressFill.style.width = '100%';
+          finalText.textContent = `太棒了！你成功把这 5 个词语都送上小火车：${data.map(item => item.answer).join('、')}。`;
+          celebrate.classList.add('show');
+          nextBtn.disabled = true;
+        }
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        messageEl.textContent = '这张车票不对哦，再看看拼音，重新找一找！';
+        playWrongSound();
+      }
+    }
+
+    function nextQuestion() {
+      if (!state.solved) return;
+      if (state.index < data.length - 1) {
+        state.index += 1;
+        renderQuestion();
+      }
+    }
+
+    function restartGame() {
+      state.index = 0;
+      state.loaded = 0;
+      state.solved = false;
+      celebrate.classList.remove('show');
+      renderQuestion();
+      updateTrainVisual();
+      messageEl.textContent = '重新出发！准备再玩一次吧！';
+    }
+
+    nextBtn.addEventListener('click', nextQuestion);
+    restartBtn.addEventListener('click', restartGame);
+    playAgainBtn.addEventListener('click', restartGame);
+    hearBtn.addEventListener('click', () => speakPrompt(data[state.index]));
+    window.addEventListener('pointerdown', ensureAudio, { once: true });
+    window.addEventListener('keydown', ensureAudio, { once: true });
+
+    renderQuestion();
+  </script>
+</body>
+</html>

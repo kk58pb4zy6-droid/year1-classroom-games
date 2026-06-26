@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magic Wardrobe: Dress-Up Word Game</title>
+  <style>
+    :root {
+      --bg1:#ff89c8;
+      --bg2:#ffbfdc;
+      --bg3:#7be4ff;
+      --card:rgba(255,255,255,0.18);
+      --line:rgba(255,255,255,0.22);
+      --text:#fffdfd;
+      --pink:#ff5fb0;
+      --yellow:#ffe17c;
+      --blue:#67dfff;
+      --green:#96ff9a;
+      --red:#ff9cad;
+      --purple:#7a5cff;
+      --shadow:0 18px 40px rgba(120,33,96,0.22);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Trebuchet MS","Arial Rounded MT Bold","Segoe UI",sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.28), transparent 12%),
+        radial-gradient(circle at 84% 14%, rgba(103,223,255,0.35), transparent 16%),
+        radial-gradient(circle at 50% 86%, rgba(255,225,124,0.25), transparent 18%),
+        linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+      overflow-x:hidden;
+    }
+    .wrap{width:min(1160px,calc(100% - 22px));margin:0 auto;padding:18px 0 34px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+    .hero-main{padding:24px;position:relative;overflow:hidden}
+    .hero-main::after{content:"";position:absolute;right:-36px;top:-42px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,.25), transparent 65%)}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18);font-weight:900;color:var(--yellow);margin-bottom:12px}
+    h1{margin:0 0 10px;font-size:clamp(32px,4.8vw,54px);line-height:1.08}
+    .sub{margin:0;max-width:30em;font-size:clamp(16px,2vw,20px);line-height:1.75;opacity:.97}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    .stat{padding:14px 10px;text-align:center;border-radius:22px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14)}
+    .label{font-size:13px;opacity:.82;letter-spacing:1px}.value{margin-top:5px;font-size:clamp(23px,3.4vw,38px);font-weight:900}
+    .closet-panel{padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+    .closet-stage{width:100%;min-height:250px;display:flex;justify-content:center;align-items:center;position:relative}
+    .spark{position:absolute;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 16px rgba(255,255,255,.45);animation:twinkle 2.6s ease-in-out infinite}
+    .spark.s1{left:16%;top:20%}.spark.s2{right:18%;top:16%;animation-delay:.7s}.spark.s3{left:24%;bottom:18%;animation-delay:1.1s}.spark.s4{right:22%;bottom:24%;animation-delay:1.6s}
+    @keyframes twinkle{0%,100%{transform:scale(.8);opacity:.4}50%{transform:scale(1.2);opacity:1}}
+    .closet{position:relative;width:min(460px,100%);height:250px}
+    .closet-body{position:absolute;inset:20px 0 20px;background:linear-gradient(180deg,#ffb7d9,#ff7ec3 58%,#ff61b5);border-radius:28px;box-shadow:inset 0 10px 18px rgba(255,255,255,.25),0 18px 28px rgba(0,0,0,.16)}
+    .door{position:absolute;top:34px;bottom:36px;width:42%;background:linear-gradient(180deg,#ffc9e4,#ffa3d0 55%,#ff86c3);border:4px solid rgba(255,255,255,.22);border-radius:24px;transition:transform .45s ease, filter .3s ease}
+    .door.left{left:7% ;transform-origin:left center}.door.right{right:7%;transform-origin:right center}
+    .closet.open-1 .door.left{transform:rotateY(34deg) translateX(-10px)}
+    .closet.open-1 .door.right{transform:rotateY(-34deg) translateX(10px)}
+    .closet.open-2 .door.left{transform:rotateY(48deg) translateX(-14px)}
+    .closet.open-2 .door.right{transform:rotateY(-48deg) translateX(14px)}
+    .closet.open-3 .door.left{transform:rotateY(60deg) translateX(-18px)}
+    .closet.open-3 .door.right{transform:rotateY(-60deg) translateX(18px)}
+    .closet.open-4 .door.left{transform:rotateY(72deg) translateX(-20px)}
+    .closet.open-4 .door.right{transform:rotateY(-72deg) translateX(20px)}
+    .closet.full .door.left{transform:rotateY(82deg) translateX(-22px)}
+    .closet.full .door.right{transform:rotateY(-82deg) translateX(22px)}
+    .knob{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px rgba(255,225,124,.8)}
+    .door.left .knob{right:10px}.door.right .knob{left:10px}
+    .inside{position:absolute;left:18%;right:18%;top:48px;bottom:52px;border-radius:18px;background:linear-gradient(180deg,rgba(122,92,255,.75),rgba(103,223,255,.55));display:flex;align-items:flex-end;justify-content:space-evenly;padding:12px;overflow:hidden}
+    .hanger{width:42px;height:80px;border-radius:16px 16px 12px 12px;background:linear-gradient(180deg,#fff3a8,#ffd260);border:3px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;transform:translateY(24px);opacity:.18;transition:.28s ease;font-size:22px}
+    .hanger.filled{transform:translateY(0);opacity:1;box-shadow:0 0 18px rgba(255,225,124,.55)}
+    .closet-text{margin-top:8px;text-align:center;font-size:16px;opacity:.95}
+    .game{margin-top:18px;padding:22px}
+    .top-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+    .progress{width:min(100%,620px);height:18px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+    .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--pink),var(--yellow));box-shadow:0 0 18px rgba(255,255,255,.3);transition:width .45s ease}
+    .prompt-box{position:relative;text-align:center;padding:22px 18px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.14)}
+    .prompt-box::after{content:"English Sound";position:absolute;right:14px;top:10px;font-size:12px;opacity:.58;letter-spacing:1px}
+    .prompt-label{font-size:18px;color:var(--blue);font-weight:800;margin-bottom:8px}
+    .prompt-word{margin:0;font-size:clamp(34px,7vw,72px);font-weight:900;letter-spacing:1px;color:var(--yellow);text-shadow:0 8px 20px rgba(0,0,0,.22)}
+    .tiny{margin-top:10px;font-size:15px;opacity:.9}
+    .choices{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .choice{min-height:104px;border:none;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border:2px solid rgba(255,255,255,.12);color:white;font-size:clamp(24px,4.3vw,40px);font-weight:900;cursor:pointer;box-shadow:0 14px 28px rgba(0,0,0,.18);transition:transform .15s ease,border-color .15s ease}
+    .choice:hover{transform:translateY(-3px)}.choice:active{transform:scale(.98)}
+    .choice.correct{background:linear-gradient(180deg,rgba(150,255,154,.45),rgba(39,191,100,.35));border-color:rgba(150,255,154,.92)}
+    .choice.wrong{background:linear-gradient(180deg,rgba(255,156,173,.42),rgba(181,39,73,.3));border-color:rgba(255,156,173,.9)}
+    .bottom{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+    .feedback,.bank{padding:18px;background:rgba(255,255,255,.08);border-radius:24px;border:1px solid rgba(255,255,255,.12);min-height:126px}
+    .feedback h3,.bank h3{margin:0 0 10px;color:var(--yellow);font-size:18px}
+    .message{margin:0;font-size:18px;line-height:1.7}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}.tag{padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);font-size:15px;font-weight:800;opacity:.62;transition:.25s ease}.tag.done{opacity:1;background:linear-gradient(180deg,rgba(150,255,154,.38),rgba(39,191,100,.3));border-color:rgba(150,255,154,.78)}
+    .controls{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}.btn{border:none;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:900;cursor:pointer;color:#4b1b57;background:linear-gradient(180deg,#fff4aa,#ffd95f);box-shadow:0 10px 20px rgba(0,0,0,.18)}.btn.alt{background:linear-gradient(180deg,#a6f7ff,#69e5ff)}.btn.pink{background:linear-gradient(180deg,#ffb2df,#ff67b7);color:white}
+    .celebrate{display:none;margin-top:18px;padding:22px;text-align:center;border-radius:28px;background:linear-gradient(180deg,rgba(255,225,124,.18),rgba(103,223,255,.15));border:1px solid rgba(255,255,255,.16)}.celebrate.show{display:block}.celebrate h2{margin:0 0 8px;font-size:clamp(28px,5vw,50px);color:var(--yellow)}.celebrate p{margin:0;font-size:18px;line-height:1.8}
+    .note{margin-top:18px;padding:18px 20px;font-size:14px;line-height:1.8;opacity:.95}
+    @media (max-width:920px){.hero,.bottom{grid-template-columns:1fr}}
+    @media (max-width:640px){.wrap{width:min(100% - 14px,1000px)}.hero-main,.closet-panel,.game,.note{padding-left:16px;padding-right:16px}.stats{grid-template-columns:1fr}.choices{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="pill">👚 Year 1 English Game</div>
+        <h1>Magic Wardrobe<br>Dress-Up Word Game!</h1>
+        <p class="sub">This game is made for Year 1. Children hear a standard English word, then tap the matching card. Each correct answer opens the magic wardrobe more and adds a new dress-up item inside.</p>
+        <div class="stats">
+          <div class="stat"><div class="label">Question</div><div class="value" id="currentIndex">1 / 8</div></div>
+          <div class="stat"><div class="label">Items Found</div><div class="value" id="foundCount">0</div></div>
+          <div class="stat"><div class="label">Wardrobe Open</div><div class="value" id="openPercent">0%</div></div>
+        </div>
+      </div>
+      <div class="panel closet-panel">
+        <div class="closet-stage">
+          <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+          <div class="closet" id="closet">
+            <div class="closet-body"></div>
+            <div class="inside" id="inside"></div>
+            <div class="door left"><div class="knob"></div></div>
+            <div class="door right"><div class="knob"></div></div>
+          </div>
+        </div>
+        <div class="closet-text" id="closetText">The magic wardrobe is waiting for clothes and words!</div>
+      </div>
+    </section>
+
+    <section class="panel game">
+      <div class="top-row">
+        <strong>Dress-Up Journey</strong>
+        <div class="progress"><div class="fill" id="progressFill"></div></div>
+      </div>
+      <div class="prompt-box">
+        <div class="prompt-label">Listen and find the correct word</div>
+        <p class="prompt-word" id="promptWord">🔊 Listen!</p>
+        <div class="tiny" id="promptHint">Tap the blue button, listen carefully, and choose the right card.</div>
+      </div>
+      <div class="choices" id="choices"></div>
+      <div class="bottom">
+        <div class="feedback">
+          <h3>Teacher & Student Feedback</h3>
+          <p class="message" id="message">Ready? Press the blue button to hear the word in standard English.</p>
+          <div class="controls">
+            <button class="btn alt" id="hearBtn">🔊 Hear the word</button>
+            <button class="btn pink" id="nextBtn" disabled>➡️ Next</button>
+            <button class="btn" id="restartBtn">🔄 Restart</button>
+          </div>
+        </div>
+        <div class="bank">
+          <h3>Wardrobe Collection</h3>
+          <div class="tags" id="tags"></div>
+        </div>
+      </div>
+      <div class="celebrate" id="celebrate">
+        <h2>🎉 Great dressing!</h2>
+        <p id="finalText">You found all the dress-up words!</p>
+        <div class="controls" style="justify-content:center;margin-top:16px"><button class="btn" id="playAgainBtn">Play again</button></div>
+      </div>
+    </section>
+
+    <section class="panel note">
+      <strong>Audio:</strong> the page uses standard English speech synthesis (<code>en-US</code>) for classroom pronunciation.<br>
+      <strong>Teacher note:</strong> the target word stays hidden until the student answers, so the class listens first before matching.
+    </section>
+  </div>
+
+  <script>
+    const data = [
+      { word: 'put on', speakText: 'put on', choices: ['put on', 'T-shirt', 'trousers', 'shoes'], icon: '🪄' },
+      { word: 'T-shirt', speakText: 'T shirt', choices: ['sweater', 'T-shirt', 'shorts', 'clothes'], icon: '👕' },
+      { word: 'trousers', speakText: 'trousers', choices: ['trousers', 'skirt', 'shoes', 'put on'], icon: '👖' },
+      { word: 'sweater', speakText: 'sweater', choices: ['shorts', 'clothes', 'sweater', 'T-shirt'], icon: '🧥' },
+      { word: 'shorts', speakText: 'shorts', choices: ['shorts', 'shoes', 'skirt', 'trousers'], icon: '🩳' },
+      { word: 'shoes', speakText: 'shoes', choices: ['put on', 'clothes', 'shoes', 'sweater'], icon: '👟' },
+      { word: 'skirt', speakText: 'skirt', choices: ['T-shirt', 'shorts', 'skirt', 'trousers'], icon: '👗' },
+      { word: 'clothes', speakText: 'clothes', choices: ['shoes', 'clothes', 'put on', 'sweater'], icon: '🧺' }
+    ];
+
+    const state = { index: 0, found: 0, solved: false, audioCtx: null };
+
+    const promptWord = document.getElementById('promptWord');
+    const choicesEl = document.getElementById('choices');
+    const messageEl = document.getElementById('message');
+    const currentIndexEl = document.getElementById('currentIndex');
+    const foundCountEl = document.getElementById('foundCount');
+    const openPercentEl = document.getElementById('openPercent');
+    const progressFill = document.getElementById('progressFill');
+    const closet = document.getElementById('closet');
+    const inside = document.getElementById('inside');
+    const closetText = document.getElementById('closetText');
+    const tagsEl = document.getElementById('tags');
+    const nextBtn = document.getElementById('nextBtn');
+    const promptHint = document.getElementById('promptHint');
+    const hearBtn = document.getElementById('hearBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const celebrate = document.getElementById('celebrate');
+    const finalText = document.getElementById('finalText');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    data.forEach(() => {
+      const hanger = document.createElement('div');
+      hanger.className = 'hanger';
+      inside.appendChild(hanger);
+    });
+    data.forEach(item => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = '✨ Mystery item';
+      tagsEl.appendChild(tag);
+    });
+
+    function ensureAudio() {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) state.audioCtx = new Ctx();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') state.audioCtx.resume();
+    }
+    function beep(freq, duration, type, volume, delay = 0) {
+      if (!state.audioCtx) return;
+      const t0 = state.audioCtx.currentTime + delay;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain).connect(state.audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.03);
+    }
+    function playCorrectSound(){ensureAudio();beep(440,.15,'triangle',.08,0);beep(660,.18,'triangle',.08,.07);beep(880,.2,'triangle',.09,.14)}
+    function playWrongSound(){ensureAudio();beep(280,.18,'sawtooth',.05,0);beep(220,.22,'sawtooth',.05,.09)}
+
+    function speakWord(item) {
+      const utter = new SpeechSynthesisUtterance(item.speakText || item.word);
+      utter.lang = 'en-US';
+      utter.rate = 0.88;
+      utter.pitch = 1.0;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function shuffled(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+    function updateVisuals() {
+      const percent = Math.round((state.found / data.length) * 100);
+      foundCountEl.textContent = state.found;
+      openPercentEl.textContent = `${percent}%`;
+      currentIndexEl.textContent = `${Math.min(state.index + 1, data.length)} / ${data.length}`;
+      progressFill.style.width = `${percent}%`;
+      closet.classList.remove('open-1','open-2','open-3','open-4','full');
+      if (state.found >= 8) closet.classList.add('full');
+      else if (state.found >= 6) closet.classList.add('open-4');
+      else if (state.found >= 4) closet.classList.add('open-3');
+      else if (state.found >= 2) closet.classList.add('open-2');
+      else if (state.found >= 1) closet.classList.add('open-1');
+
+      [...inside.children].forEach((hanger, idx) => {
+        if (idx < state.found) {
+          hanger.classList.add('filled');
+          hanger.textContent = data[idx].icon;
+        } else {
+          hanger.classList.remove('filled');
+          hanger.textContent = '';
+        }
+      });
+      [...tagsEl.children].forEach((tag, idx) => {
+        tag.classList.toggle('done', idx < state.found);
+        tag.textContent = idx < state.found ? data[idx].word : '✨ Mystery item';
+      });
+
+      if (state.found === 0) closetText.textContent = 'The magic wardrobe is waiting for clothes and words!';
+      else if (state.found < data.length) closetText.textContent = `Wonderful! ${state.found} dress-up words are already inside!`;
+      else closetText.textContent = 'All the clothes are inside! The wardrobe is full and happy!';
+    }
+
+    function renderQuestion() {
+      const item = data[state.index];
+      if (!item) return;
+      state.solved = false;
+      nextBtn.disabled = true;
+      celebrate.classList.remove('show');
+      promptWord.textContent = '🔊 Listen!';
+      promptHint.textContent = 'Tap the blue button, listen carefully, and choose the right card.';
+      choicesEl.innerHTML = '';
+      shuffled(item.choices).forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.textContent = choice;
+        btn.addEventListener('click', () => handleChoice(btn, choice, item));
+        choicesEl.appendChild(btn);
+      });
+      messageEl.textContent = 'Listen carefully and tap the correct dress-up word.';
+      updateVisuals();
+    }
+
+    function handleChoice(btn, choice, item) {
+      if (state.solved) return;
+      const buttons = [...document.querySelectorAll('.choice')];
+      if (choice === item.word) {
+        state.solved = true;
+        state.found += 1;
+        btn.classList.add('correct');
+        promptWord.textContent = item.word;
+        promptHint.textContent = 'Yes! Now you can see the answer word.';
+        buttons.forEach(b => b.disabled = true);
+        nextBtn.disabled = false;
+        messageEl.textContent = `Great! “${item.word}” is correct. A new dress-up item has gone into the wardrobe!`;
+        playCorrectSound();
+        updateVisuals();
+        if (state.found === data.length) {
+          celebrate.classList.add('show');
+          finalText.textContent = `Fantastic! You found all 8 words: ${data.map(x => x.word).join(', ')}.`;
+          nextBtn.disabled = true;
+        }
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        messageEl.textContent = 'Oops! That card is not right. Listen again and try another one.';
+        playWrongSound();
+      }
+    }
+
+    function nextQuestion() {
+      if (!state.solved) return;
+      if (state.index < data.length - 1) {
+        state.index += 1;
+        renderQuestion();
+      }
+    }
+
+    function restartGame() {
+      state.index = 0;
+      state.found = 0;
+      state.solved = false;
+      celebrate.classList.remove('show');
+      renderQuestion();
+      updateVisuals();
+      messageEl.textContent = 'Let us play again from the beginning!';
+    }
+
+    nextBtn.addEventListener('click', nextQuestion);
+    restartBtn.addEventListener('click', restartGame);
+    playAgainBtn.addEventListener('click', restartGame);
+    hearBtn.addEventListener('click', () => speakWord(data[state.index]));
+    window.addEventListener('pointerdown', ensureAudio, { once:true });
+    window.addEventListener('keydown', ensureAudio, { once:true });
+
+    renderQuestion();
+  </script>
+</body>
+</html>

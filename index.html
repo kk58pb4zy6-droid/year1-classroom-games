@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一年级游戏乐园</title>
+  <style>
+    body{margin:0;font-family:"Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif;background:linear-gradient(160deg,#ffb7e1,#ffd8ec 48%,#b8eeff);min-height:100vh;color:#5b245d}
+    .wrap{max-width:980px;margin:0 auto;padding:28px 18px 40px}
+    .hero,.card{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.6);border-radius:28px;box-shadow:0 18px 38px rgba(135,64,114,.16)}
+    .hero{padding:26px 24px;margin-bottom:20px}
+    h1{margin:0 0 8px;font-size:clamp(32px,5vw,52px)}
+    p{line-height:1.8;font-size:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+    .card{padding:22px}
+    .tag{display:inline-block;padding:8px 12px;border-radius:999px;background:#ffe57a;font-weight:800;margin-bottom:10px}
+    .btn{display:inline-block;margin-top:12px;padding:14px 18px;border-radius:999px;text-decoration:none;color:white;font-weight:900;background:linear-gradient(180deg,#ff6abb,#ff469e);box-shadow:0 10px 24px rgba(255,70,158,.28)}
+    .btn.alt{background:linear-gradient(180deg,#65dcff,#36bff7)}
+    .small{font-size:14px;opacity:.85}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>一年级游戏乐园 🎮</h1>
+      <p>这里收录了两款适合小学一年级的课堂小游戏：一个是<strong>拼音小火车</strong>，一个是<strong>英文穿搭听力游戏</strong>。现在它们已经整理成长期可分享的网址入口。</p>
+      <p class="small">建议老师投屏使用，学生一起听、一起选，会更有参与感。</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="tag">中文听写</div>
+        <h2>拼音小火车：送生字上车 🚂</h2>
+        <p>听标准普通话词语，找对应的生字词。适合一年级，规则简单、反馈清楚、投屏友好。</p>
+        <a class="btn" href="./train/">打开中文游戏</a>
+      </article>
+
+      <article class="card">
+        <div class="tag">English Game</div>
+        <h2>Magic Wardrobe: Dress-Up Word Game 👚</h2>
+        <p>听标准英文发音，再选择正确单词。现在已经改成先听后选，不会提前显示答案。</p>
+        <a class="btn alt" href="./wardrobe/">Open English Game</a>
+      </article>
+    </section>
+  </div>
+</body>
+</html>
